@@ -12,14 +12,21 @@
         <div class="col-md-3">
             <div class="card p-3 bg-light">
                 <h6>Diesel Sites</h6>
-                <h3>{{ data.diesel_sites }}</h3>
+                <h3 id="diesel-sites">{{ data.diesel_sites }}</h3>
                 <small>Sites currently running on diesel</small>
             </div>
         </div>
-        <div class="col-md-9">
+        <div class="col-md-3">
+            <div class="card p-3 bg-light">
+                <h6>Fuel Efficiency</h6>
+                <h3 id="efficiency">{{ data.efficiency }} L/kWh</h3>
+                <small>Average efficiency</small>
+            </div>
+        </div>
+        <div class="col-md-6">
             <div class="card p-3 bg-light">
                 <h6>Daily Consumption (Last 7 days)</h6>
-                <canvas id="consumptionChart" height="100"></canvas>
+                <canvas id="consumptionChart" height="200"></canvas>
             </div>
         </div>
     </div>
@@ -27,14 +34,14 @@
         <div class="col-md-3">
             <div class="card p-3 bg-light">
                 <h6>Daily Diesel Usage (L)</h6>
-                <h3>{{ "{:,}".format(data.daily_usage) }}</h3>
+                <h3 id="daily-usage">{{ "{:,}".format(data.daily_usage) }}</h3>
                 <small>Litres consumed (today)</small>
             </div>
         </div>
         <div class="col-md-9">
             <div class="card p-3 bg-light">
                 <h6>Cost Trend (Last 7 days)</h6>
-                <canvas id="costTrendChart" height="100"></canvas>
+                <canvas id="costTrendChart" height="200"></canvas>
             </div>
         </div>
     </div>
@@ -42,14 +49,14 @@
         <div class="col-md-3">
             <div class="card p-3 bg-light">
                 <h6>Estimated Cost (NGN)</h6>
-                <h3>N{{ "{:,}".format(data.estimated_cost) }}</h3>
+                <h3 id="estimated-cost">N{{ "{:,}".format(data.estimated_cost) }}</h3>
                 <small>Estimated daily cost</small>
             </div>
         </div>
         <div class="col-md-4">
             <div class="card p-3 bg-light">
                 <h6>Per-DisCo Breakdown</h6>
-                <canvas id="discoPieChart" height="150"></canvas>
+                <canvas id="discoPieChart" height="200"></canvas>
                 <div class="mt-2 text-center small">
                     {% for key, value in data.disco_data.items() %}
                     <span class="badge bg-{{ loop.cycle('success', 'info', 'warning', 'danger') }}">{{ key }}</span>
@@ -60,7 +67,7 @@
         <div class="col-md-5">
             <div class="card p-3 bg-light">
                 <h6>Top Diesel Sites</h6>
-                <table class="table table-sm">
+                <table class="table table-sm" id="top-sites-table">
                     <thead>
                         <tr>
                             <th>Site</th>
@@ -81,31 +88,207 @@
     </div>
 </div>
 <script>
-    // Consumption Bar Chart
-    initChart('consumptionChart', 'bar', {
-        labels: ['6d', '5d', '4d', '3d', '2d', '1d', 'Today'],
-        datasets: [{
-            label: 'Consumption (L)',
-            data: {{ data.consumption_data }},
-            backgroundColor: 'orange'
-        }]
-    });
-    // Cost Trend Line Chart
-    initChart('costTrendChart', 'line', {
-        labels: ['6d', '5d', '4d', '3d', '2d', '1d', 'Today'],
-        datasets: [{
-            label: 'Cost (NGN)',
-            data: {{ data.cost_data }},
-            borderColor: 'green'
-        }]
-    });
-    // Disco Pie Chart
-    initChart('discoPieChart', 'pie', {
-        labels: Object.keys({{ data.disco_data | tojson }}),
-        datasets: [{
-            data: Object.values({{ data.disco_data | tojson }}),
-            backgroundColor: ['green', 'lightgreen', 'orange', '#FFB733']
-        }]
+    let consumptionChart, costTrendChart, discoPieChart;
+
+    function initCharts() {
+        // Consumption Bar Chart
+        const consumptionCtx = document.getElementById('consumptionChart').getContext('2d');
+        consumptionChart = new Chart(consumptionCtx, {
+            type: 'bar',
+            data: {
+                labels: ['6d', '5d', '4d', '3d', '2d', '1d', 'Today'],
+                datasets: [{
+                    label: 'Consumption (L)',
+                    data: {{ data.consumption_data | tojson }},
+                    backgroundColor: [
+                        'rgba(255, 159, 64, 0.6)',
+                        'rgba(255, 159, 64, 0.7)',
+                        'rgba(255, 159, 64, 0.8)',
+                        'rgba(255, 159, 64, 0.9)',
+                        'rgba(255, 159, 64, 1)',
+                        'rgba(255, 159, 64, 0.9)',
+                        'rgba(255, 159, 64, 0.8)'
+                    ],
+                    borderColor: 'rgba(255, 159, 64, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: {
+                    duration: 1500,
+                    easing: 'easeInOutCubic'
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.1)'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'top'
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                        titleColor: '#fff',
+                        bodyColor: '#fff'
+                    }
+                }
+            }
+        });
+
+        // Cost Trend Line Chart
+        const costCtx = document.getElementById('costTrendChart').getContext('2d');
+        const costGradient = costCtx.createLinearGradient(0, 0, 0, 400);
+        costGradient.addColorStop(0, 'rgba(75, 192, 192, 0.6)');
+        costGradient.addColorStop(1, 'rgba(75, 192, 192, 0.1)');
+
+        costTrendChart = new Chart(costCtx, {
+            type: 'line',
+            data: {
+                labels: ['6d', '5d', '4d', '3d', '2d', '1d', 'Today'],
+                datasets: [{
+                    label: 'Cost (NGN)',
+                    data: {{ data.cost_data | tojson }},
+                    borderColor: 'rgba(75, 192, 192, 1)',
+                    backgroundColor: costGradient,
+                    fill: true,
+                    tension: 0.4,
+                    pointBackgroundColor: 'rgba(75, 192, 192, 1)',
+                    pointBorderColor: '#fff',
+                    pointHoverBackgroundColor: '#fff',
+                    pointHoverBorderColor: 'rgba(75, 192, 192, 1)'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: {
+                    duration: 1500,
+                    easing: 'easeInOutCubic'
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.1)'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'top'
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                        titleColor: '#fff',
+                        bodyColor: '#fff'
+                    }
+                }
+            }
+        });
+
+        // Disco Pie Chart
+        const discoCtx = document.getElementById('discoPieChart').getContext('2d');
+        discoPieChart = new Chart(discoCtx, {
+            type: 'pie',
+            data: {
+                labels: Object.keys({{ data.disco_data | tojson }}),
+                datasets: [{
+                    data: Object.values({{ data.disco_data | tojson }}),
+                    backgroundColor: [
+                        'rgba(0, 128, 0, 0.8)',    // green
+                        'rgba(144, 238, 144, 0.8)', // lightgreen
+                        'rgba(255, 165, 0, 0.8)',   // orange
+                        'rgba(255, 183, 51, 0.8)'   // #FFB733 light orange
+                    ],
+                    borderColor: [
+                        'rgba(0, 128, 0, 1)',
+                        'rgba(144, 238, 144, 1)',
+                        'rgba(255, 165, 0, 1)',
+                        'rgba(255, 183, 51, 1)'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: {
+                    duration: 1500,
+                    easing: 'easeInOutCubic'
+                },
+                plugins: {
+                    legend: {
+                        position: 'top'
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                        titleColor: '#fff',
+                        bodyColor: '#fff'
+                    }
+                }
+            }
+        });
+    }
+
+    // Initialize charts
+    initCharts();
+
+    // Real-time updates every 5 seconds via API
+    setInterval(function() {
+        fetch('/api/diesel_update')
+            .then(response => response.json())
+            .then(newData => {
+                // Update consumption chart
+                consumptionChart.data.datasets[0].data = newData.consumption_data;
+                consumptionChart.update();
+
+                // Update cost trend chart
+                costTrendChart.data.datasets[0].data = newData.cost_data;
+                costTrendChart.update();
+
+                // Update disco pie chart
+                discoPieChart.data.datasets[0].data = Object.values(newData.disco_data);
+                discoPieChart.update();
+
+                // Update metrics
+                document.getElementById('daily-usage').textContent = newData.daily_usage.toLocaleString();
+                document.getElementById('estimated-cost').textContent = 'N' + newData.estimated_cost.toLocaleString();
+                document.getElementById('diesel-sites').textContent = newData.diesel_sites;
+                document.getElementById('efficiency').textContent = newData.efficiency + ' L/kWh';
+
+                // Update top sites table
+                const tbody = document.querySelector('#top-sites-table tbody');
+                tbody.innerHTML = '';
+                newData.top_sites.forEach(site => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `<td>${site.name}</td><td>${site.usage}</td>`;
+                    tbody.appendChild(tr);
+                });
+            })
+            .catch(error => console.error('Error fetching updates:', error));
+    }, 5000);
+
+    // Refresh button to reload page
+    document.getElementById('refresh').addEventListener('click', function() {
+        location.reload();
     });
 </script>
 {% endblock %}

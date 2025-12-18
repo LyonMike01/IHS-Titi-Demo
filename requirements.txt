@@ -4,7 +4,8 @@ psycopg2-binary==2.9.11  # For PostgreSQL
 flask-sqlalchemy==3.1.1
 flask-jwt-extended==4.6.0  # For auth
 flask-socketio==5.3.6  # For real-time updates
-eventlet==0.35.2  # SocketIO worker
+gunicorn
+gevent
 requests==2.32.3  # For external API calls (mocked for now)
 pandas  # For data manipulation/exports
 reportlab==4.2.5  # For PDF generation

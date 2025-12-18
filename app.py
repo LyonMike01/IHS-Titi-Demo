@@ -11,7 +11,7 @@ import random  # For mock data simulation
 app = Flask(__name__)
 app.config.from_object(Config)
 db.init_app(app)
-socketio = SocketIO(app)
+socketio = SocketIO(app, async_mode='gevent')
 
 # Create DB tables if not exist (for dev)
 with app.app_context():
