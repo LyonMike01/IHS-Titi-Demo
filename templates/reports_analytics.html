@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+    <h2>Reports & Analytics</h2>
+    <div class="row">
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body">
+                    <h5>Total Energy (30d)</h5>
+                    <h3>{{ data.total_energy }} kWh</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body">
+                    <h5>Avg Consumption</h5>
+                    <h3>{{ data.avg_consumption }} kWh/day</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body">
+                    <h5>Peak Demand</h5>
+                    <h3>{{ data.peak_demand }} kW</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body">
+                    <h5>Top Performing Sites (by energy)</h5>
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Site</th>
+                                <th>Region</th>
+                                <th>kWh</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for site in data.top_sites %}
+                            <tr>
+                                <td>{{ site.site }}</td>
+                                <td>{{ site.region }}</td>
+                                <td>{{ site.kwh }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <h5>Energy Consumption (30 days)</h5>
+                    <canvas id="energyChart"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <h5>Consumption by Sector</h5>
+                    <canvas id="sectorBar"></canvas>
+                </div>
+            </div>
+            <div class="card mt-3">
+                <div class="card-body">
+                    <h5>Anomalies / Flags</h5>
+                    <ul class="list-group">
+                        {% for anomaly in data.anomalies %}
+                        <li class="list-group-item">{{ anomaly }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    <button id="refresh" class="btn btn-primary mt-3">Refresh</button>
+    <button onclick="window.location.href='/export_csv'" class="btn btn-success mt-3">Export CSV</button>
+</div>
+<script>
+    // Energy Line Chart
+    initChart('energyChart', 'line', {
+        labels: ['D1', 'D2', /* ... up to D30 */],
+        datasets: [{ label: 'Consumption', data: {{ data.energy_data }}, borderColor: 'green', fill: true }]
+    });
+
+    // Sector Bar Chart
+    initChart('sectorBar', 'bar', {
+        labels: ['Residential', 'Commercial', 'Industrial', 'Public'],
+        datasets: [{ data: {{ data.sector_data }}, backgroundColor: ['green', 'lightgreen', 'orange', 'lightorange'] }]
+    });
+</script>
+{% endblock %}

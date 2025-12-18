@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="p-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4>Diesel Analytics</h4>
+        <div>
+            <button id="refresh" class="btn btn-light me-2 rounded-pill"><i class="bi bi-arrow-clockwise"></i> Refresh</button>
+            <button onclick="window.location.href='/export_csv'" class="btn btn-light rounded-pill"><i class="bi bi-download"></i> Export CSV</button>
+        </div>
+    </div>
+    <div class="row g-3">
+        <div class="col-md-3">
+            <div class="card p-3 bg-light">
+                <h6>Diesel Sites</h6>
+                <h3>{{ data.diesel_sites }}</h3>
+                <small>Sites currently running on diesel</small>
+            </div>
+        </div>
+        <div class="col-md-9">
+            <div class="card p-3 bg-light">
+                <h6>Daily Consumption (Last 7 days)</h6>
+                <canvas id="consumptionChart" height="100"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="row g-3 mt-3">
+        <div class="col-md-3">
+            <div class="card p-3 bg-light">
+                <h6>Daily Diesel Usage (L)</h6>
+                <h3>{{ "{:,}".format(data.daily_usage) }}</h3>
+                <small>Litres consumed (today)</small>
+            </div>
+        </div>
+        <div class="col-md-9">
+            <div class="card p-3 bg-light">
+                <h6>Cost Trend (Last 7 days)</h6>
+                <canvas id="costTrendChart" height="100"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="row g-3 mt-3">
+        <div class="col-md-3">
+            <div class="card p-3 bg-light">
+                <h6>Estimated Cost (NGN)</h6>
+                <h3>N{{ "{:,}".format(data.estimated_cost) }}</h3>
+                <small>Estimated daily cost</small>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card p-3 bg-light">
+                <h6>Per-DisCo Breakdown</h6>
+                <canvas id="discoPieChart" height="150"></canvas>
+                <div class="mt-2 text-center small">
+                    {% for key, value in data.disco_data.items() %}
+                    <span class="badge bg-{{ loop.cycle('success', 'info', 'warning', 'danger') }}">{{ key }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        <div class="col-md-5">
+            <div class="card p-3 bg-light">
+                <h6>Top Diesel Sites</h6>
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Site</th>
+                            <th>Usage (L)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for site in data.top_sites %}
+                        <tr>
+                            <td>{{ site.name }}</td>
+                            <td>{{ site.usage }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    // Consumption Bar Chart
+    initChart('consumptionChart', 'bar', {
+        labels: ['6d', '5d', '4d', '3d', '2d', '1d', 'Today'],
+        datasets: [{
+            label: 'Consumption (L)',
+            data: {{ data.consumption_data }},
+            backgroundColor: 'orange'
+        }]
+    });
+    // Cost Trend Line Chart
+    initChart('costTrendChart', 'line', {
+        labels: ['6d', '5d', '4d', '3d', '2d', '1d', 'Today'],
+        datasets: [{
+            label: 'Cost (NGN)',
+            data: {{ data.cost_data }},
+            borderColor: 'green'
+        }]
+    });
+    // Disco Pie Chart
+    initChart('discoPieChart', 'pie', {
+        labels: Object.keys({{ data.disco_data | tojson }}),
+        datasets: [{
+            data: Object.values({{ data.disco_data | tojson }}),
+            backgroundColor: ['green', 'lightgreen', 'orange', '#FFB733']
+        }]
+    });
+</script>
+{% endblock %}

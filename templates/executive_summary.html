@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+    <h2>Executive Summary</h2>
+    <div class="row">
+        <div class="col-md-3">
+            <div class="card bg-light">
+                <div class="card-body">
+                    <h5>Sites Online (Grid)</h5>
+                    <h3>{{ data.sites_online }} / {{ data.total_sites }}</h3>
+                    <p>{{ data.online_percent }}% <span class="text-success">+{{ data.online_change }}% vs last week</span></p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-light">
+                <div class="card-body">
+                    <h5>Sites on Diesel</h5>
+                    <h3>{{ data.sites_diesel }}</h3>
+                    <p>sites running</p>
+                    <p>{{ data.diesel_percent }}% <span class="text-danger">-{{ data.diesel_change }}% vs last week</span></p>
+                 </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-light">
+                <div class="card-body">
+                    <h5>Uptime (7-day avg)</h5>
+                    <p>Band A: {{ data.uptime_a }}%</p>
+                    <p>Band B: {{ data.uptime_b }}%</p>
+                 </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-light">
+                <div class="card-body">
+                    <h5>Diesel Savings (Today)</h5>
+                    <h3>N{{ data.diesel_savings | int }}M</h3>
+                    <p>{{ data.savings_litres }} litres</p>
+                    <p><span class="text-success">+{{ data.savings_change }}% vs yesterday</span></p>
+                    <p>≡ -{{ data.co2_reduction }} tons CO₂</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card bg-danger text-white">
+                <div class="card-body">
+                    <h5>Outstanding Meter Issues</h5>
+                    <h3>{{ data.meter_issues }}</h3>
+                    <p>pending resolution</p>
+                    <p>Activation: {{ data.meter_issues_activation }}</p>
+                    <p>Replacement: {{ data.meter_issues_replacement }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <h5>Token Vend Success Rate</h5>
+                    <h3>{{ data.vend_success }}%</h3>
+                    <p>{{ data.vend_transactions }} transactions</p>
+                    <p><span class="text-success">+{{ data.vend_change }}% vs 7 days</span></p>
+                    <div class="progress">
+                        <div class="progress-bar" style="width: {{ data.vend_success }}%"></div>
+                    </div>
+                    <p>{{ data.vend_failures }} failures ({{ data.vend_failures_percent }}%)</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <button id="refresh" class="btn btn-primary mt-3">Refresh</button>
+    <button onclick="window.location.href='/export_report'" class="btn btn-success mt-3">Export Report</button>
+</div>
+{% endblock %}

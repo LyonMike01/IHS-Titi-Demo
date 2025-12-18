@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block sidebar %}{% endblock %}  <!-- Hide sidebar on login page -->
+{% block content %}
+<div class="container-fluid vh-100 d-flex align-items-center justify-content-start" style="background: linear-gradient(to right, #198754, #ffffff);">
+    <div class="card p-4 mx-5" style="width: 350px; border-radius: 15px; box-shadow: 0 4px 20px rgba(0,0,0,0.1);">
+        <img src="{{ url_for('static', filename='images/logo.jpeg') }}" alt="Logo" class="mb-3 mx-auto d-block" height="80">
+        <h5 class="text-center mb-1">Titiloye's Dashboard</h5>
+        <p class="text-center text-muted mb-4">IHS Integrated Grid & Site Operations</p>
+        <form method="POST">
+            <div class="mb-3">
+                <label for="username" class="form-label">Username</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-person"></i></span>
+                    <input type="text" id="username" name="username" class="form-control" placeholder="Lyonmike01" required>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label for="password" class="form-label">Password</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                    <input type="password" id="password" name="password" class="form-control" required>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label for="role" class="form-label">Login As</label>
+                <select id="role" name="role" class="form-select" required>
+                    <option>Select Role</option>
+                    <option>Executive</option>
+                    <option>Operations Manager</option>
+                    <option>DisCo Engagement</option>
+                    <option>Field Engineer</option>
+                    <option>Vendor/Partner</option>
+                </select>
+            </div>
+            <div class="d-flex justify-content-between mb-3">
+                <div class="form-check">
+                    <input type="checkbox" class="form-check-input" id="remember">
+                    <label class="form-check-label" for="remember">Remember me</label>
+                </div>
+                <a href="#" class="text-muted">Forgot Password?</a>
+            </div>
+            <button type="submit" class="btn btn-success w-100 rounded-pill">Sign In</button>
+        </form>
+        <p class="text-center text-muted mt-3 small">© 2025 HSL Group. All rights reserved. Made with ❤️ by e86</p>
+    </div>
+    <!-- Right-side panels -->
+    <div class="d-flex flex-column ms-auto me-5">
+        <div class="card mb-3 p-2" style="width: 200px; border-radius: 10px;">
+            <h6>System Status</h6>
+            <p class="text-success"><i class="bi bi-check-circle"></i> All Systems Operational</p>
+            <p class="text-success"><i class="bi bi-wifi"></i> Real-time Data Connected</p>
+            <p class="text-success"><i class="bi bi-shield-lock"></i> Security: Active</p>
+        </div>
+        <div class="card p-2" style="width: 200px; border-radius: 10px;">
+            <h6>Live Statistics</h6>
+            <p class="mb-1">1,247 <small class="text-muted">Sites Online</small></p>
+            <p class="mb-1">94.7% <small class="text-muted">Grid Uptime</small></p>
+            <p class="mb-0">N0.0K <small class="text-muted">Daily Savings</small></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

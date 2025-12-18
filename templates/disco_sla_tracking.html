@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+    <h2>DisCo SLA Tracking</h2>
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5>Average SLA (30d)</h5>
+                    <h3>{{ data.avg_sla }}%</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5>Open Outages</h5>
+                    <h3>{{ data.open_outages }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5>Avg Response Time</h5>
+                    <h3>{{ data.avg_response }}h</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <h5>SLA Trend (30 days)</h5>
+                    <canvas id="slaTrend"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <h5>Outage Count by DisCo</h5>
+                    <canvas id="outageBar"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row mt-4">
+        <div class="col">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>DisCo</th>
+                        <th>SLA</th>
+                        <th>Outages</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for disco in data.discos %}
+                    <tr>
+                        <td>{{ disco.name }}</td>
+                        <td>{{ disco.sla }}%</td>
+                        <td>{{ disco.outages }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <button id="refresh" class="btn btn-primary mt-3">Refresh</button>
+    <button onclick="window.location.href='/export_csv'" class="btn btn-success mt-3">Export CSV</button>
+</div>
+<script>
+    // SLA Trend Line
+    initChart('slaTrend', 'line', {
+        labels: ['1d', '2d', /* ... */ '30d'],
+        datasets: [{ data: {{ data.sla_trend }}, borderColor: 'green' }]
+    });
+
+    // Outage Bar
+    initChart('outageBar', 'bar', {
+        labels: {{ data.outage_labels }},
+        datasets: [{ data: {{ data.outage_data }}, backgroundColor: ['green', 'lightgreen', 'orange', 'lightorange'] }]
+    });
+</script>
+{% endblock %}
