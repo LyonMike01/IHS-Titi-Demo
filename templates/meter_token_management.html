@@ -12,9 +12,9 @@
     <div class="card">
         <div class="card-body">
             <h5>Generate Token</h5>
-            <form method="POST">
-                <input type="text" name="meter" placeholder="Meter Number or Customer ID" class="form-control mb-2">
-                <input type="number" name="amount" placeholder="Amount (NGN)" class="form-control mb-2">
+            <form method="POST" class="d-flex flex-column flex-md-row gap-2">
+                <input type="text" name="meter" placeholder="Meter Number or Customer ID" class="form-control">
+                <input type="number" name="amount" placeholder="Amount (NGN)" class="form-control">
                 <button type="submit" class="btn btn-success">Generate Token</button>
                 <button type="button" class="btn btn-secondary">Bulk Vend (demo)</button>
             </form>
@@ -23,32 +23,43 @@
     <div class="card mt-4">
         <div class="card-body">
             <h5>Recent Tokens</h5>
-            <table class="table table-striped">
-                <thead>
-                    <tr>
-                        <th>Meter Number</th>
-                        <th>Amount (NGN)</th>
-                        <th>Generated At</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for token in tokens %}
-                    <tr>
-                        <td>{{ token.meter_number }}</td>
-                        <td>N{{ token.amount_ngn }}</td>
-                        <td>{{ token.generated_at }}</td>
-                        <td>
-                            <button class="btn btn-success btn-sm">Vend</button>
-                            <button class="btn btn-light btn-sm">View</button>
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Meter Number</th>
+                            <th>Amount (NGN)</th>
+                            <th>Generated At</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for token in tokens %}
+                        <tr>
+                            <td>{{ token.meter_number }}</td>
+                            <td>N{{ token.amount_ngn }}</td>
+                            <td>{{ token.generated_at }}</td>
+                            <td class="d-flex gap-1">
+                                <button class="btn btn-success btn-sm">Vend</button>
+                                <button class="btn btn-light btn-sm">View</button>
+                                <button class="btn btn-danger btn-sm" onclick="deleteToken('{{ token.id }}')">Delete</button> <!-- Placeholder; add JS/backend -->
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
         </div>
     </div>
     <button id="refresh" class="btn btn-primary mt-3">Refresh</button>
     <button onclick="window.location.href='/export_csv'" class="btn btn-success mt-3">Export Meters</button>
 </div>
+<script>
+    function deleteToken(tokenId) {
+        if (confirm('Are you sure you want to delete this token?')) {
+            // Fetch to backend delete endpoint, e.g., fetch(`/delete_token/${tokenId}`, {method: 'POST'}).then(() => location.reload());
+            alert('Token deleted (placeholder)');
+        }
+    }
+</script>
 {% endblock %}

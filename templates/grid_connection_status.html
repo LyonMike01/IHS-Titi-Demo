@@ -1,23 +1,24 @@
-<!-- Update templates/grid_connection_status.html for Leaflet integration -->
 {% extends "base.html" %}
 {% block content %}
 <div class="container">
     <h2>Grid Connection Status</h2>
-    <div class="row">
-        <div class="col">
-            <select class="form-select d-inline-block w-25 me-2">All DisCos</select>
-            <select class="form-select d-inline-block w-25 me-2">All Bands</select>
-            <select class="form-select d-inline-block w-25">All Status</select>
-            <button class="btn btn-light">Map View</button>
-            <button class="btn btn-light">List View</button>
+    <div class="row mb-3">
+        <div class="col-12 d-flex flex-column flex-sm-row align-items-start align-items-sm-center gap-2">
+            <select class="form-select w-auto">All DisCos</select>
+            <select class="form-select w-auto">All Bands</select>
+            <select class="form-select w-auto">All Status</select>
+            <button class="btn btn-light" id="mapViewBtn">Map View</button>
+            <button class="btn btn-light" id="listViewBtn">List View</button>
         </div>
     </div>
-    <div id="map" style="height: 500px; width: 100%;"></div>  <!-- Leaflet map container -->
+    <div id="map" style="height: 60vh; width: 100%; min-height: 300px;"></div>  <!-- Responsive height -->
     <!-- List view div (toggle with JS) -->
     <div id="list-view" style="display: none;">
-        <table class="table">
-            <!-- Populate with sites data -->
-        </table>
+        <div class="table-responsive">
+            <table class="table">
+                <!-- Populate with sites data -->
+            </table>
+        </div>
     </div>
     <button id="refresh" class="btn btn-primary mt-3">Refresh</button>
     <button onclick="window.location.href='/export_csv'" class="btn btn-success mt-3">Export CSV</button>
@@ -29,16 +30,19 @@
     });
 
     // Toggle views
-    document.querySelectorAll('.btn-light').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-            if (e.target.textContent === 'Map View') {
-                document.getElementById('map').style.display = 'block';
-                document.getElementById('list-view').style.display = 'none';
-            } else {
-                document.getElementById('map').style.display = 'none';
-                document.getElementById('list-view').style.display = 'block';
-            }
-        });
+    const mapViewBtn = document.getElementById('mapViewBtn');
+    const listViewBtn = document.getElementById('listViewBtn');
+    const mapDiv = document.getElementById('map');
+    const listDiv = document.getElementById('list-view');
+
+    mapViewBtn.addEventListener('click', () => {
+        mapDiv.style.display = 'block';
+        listDiv.style.display = 'none';
+    });
+
+    listViewBtn.addEventListener('click', () => {
+        mapDiv.style.display = 'none';
+        listDiv.style.display = 'block';
     });
 </script>
 {% endblock %}

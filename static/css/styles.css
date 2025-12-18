@@ -1,14 +1,39 @@
 body {
   font-family: 'Roboto', sans-serif;
-  background-color: #f4f6f9;
+  background-color: var(--body-bg, #f4f6f9);
+  color: var(--text-color, #000);
+  transition: background-color 0.3s, color 0.3s;
+}
+
+:root {
+  --body-bg: #f4f6f9;
+  --text-color: #000;
+  --card-bg: #fff;
+  --sidebar-bg: #198754;
+  --footer-bg: #f8f9fa;
+  --success-bg: #28a745;
+  --danger-bg: #dc3545;
+  --warning-bg: #ffc107;
+  --info-bg: #17a2b8;
+}
+
+body.dark-mode {
+  --body-bg: #121212;
+  --text-color: #fff;
+  --card-bg: #1e1e1e;
+  --sidebar-bg: #0f5132;
+  --footer-bg: #252525;
+  --success-bg: #1c7430;
+  --danger-bg: #a32a2a;
+  --warning-bg: #d39e00;
+  --info-bg: #0c5460;
 }
 
 .sidebar {
-  background-color: #198754; /* Green theme */
+  background-color: var(--sidebar-bg); /* Green theme */
   color: white;
   padding: 20px;
   height: 100vh;
-  position: fixed;
   width: 250px;
   box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
   overflow-y: auto;
@@ -29,28 +54,27 @@ body {
 }
 
 main {
-  margin-left: 250px;
   padding: 20px;
   min-height: 100vh;
 }
 
 .footer {
-  background-color: #f8f9fa;
+  background-color: var(--footer-bg);
   padding: 10px;
-  position: fixed;
   bottom: 0;
-  width: calc(100% - 250px);
-  margin-left: 250px;
   box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.05);
   display: flex;
   justify-content: space-between;
   align-items: center;
+  color: var(--text-color);
 }
 
 .card {
   border-radius: 10px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
   transition: transform 0.2s;
+  background-color: var(--card-bg);
+  color: var(--text-color);
 }
 
 .card:hover {
@@ -58,7 +82,7 @@ main {
 }
 
 .btn-success {
-  background-color: #28a745;
+  background-color: var(--success-bg);
   border: none;
   border-radius: 5px;
   transition: background-color 0.2s;
@@ -83,7 +107,7 @@ main {
 
 /* System status */
 .system-status {
-  background-color: #ffffff;
+  background-color: var(--card-bg);
   border-left: 5px solid #28a745; /* Green border for operational */
   padding: 15px;
 }
@@ -91,7 +115,8 @@ main {
 /* Chart styles */
 .card .canvas-container {
   position: relative;
-  height: 300px; /* Increased height for better visibility */
+  height: 40vh; /* Increased height for better visibility */
+  min-height: 200px;
   width: 100%;
 }
 
@@ -105,6 +130,8 @@ canvas {
 .dropdown-menu {
   max-height: 400px;
   overflow-y: auto;
+  background-color: var(--card-bg);
+  color: var(--text-color);
 }
 
 .alert {
@@ -114,6 +141,24 @@ canvas {
 
 .alert i {
   font-size: 1.25rem;
+}
+
+/* Offcanvas sidebar adjustments for desktop */
+@media (min-width: 992px) { /* lg breakpoint */
+  .offcanvas-lg {
+    visibility: visible !important;
+    transform: none !important;
+    position: fixed !important;
+    z-index: 1000;
+  }
+  main {
+    margin-left: 250px;
+  }
+  .footer {
+    width: calc(100% - 250px);
+    margin-left: 250px;
+    position: fixed;
+  }
 }
 
 /* Responsive design */
@@ -139,7 +184,6 @@ canvas {
 }
 
 .bg-light{
-  height: 227.594px;
   background: rgba(177, 133, 133, 0.25);
   box-shadow: 3px 8px 32px 15px rgba(23, 33, 168, 0.37);
   backdrop-filter: blur(4px);
@@ -155,4 +199,29 @@ canvas {
   box-shadow: 3px 8px 32px 15px rgba(7, 20, 207, 0.5);
   backdrop-filter: blur(4px);
   border: 1px solid rgba(20, 18, 18, 0.3);
+}
+
+/* Dark mode overrides for Bootstrap classes */
+.dark-mode .bg-white {
+  background-color: var(--body-bg) !important;
+}
+.dark-mode .text-muted {
+  color: #bbb !important;
+}
+.dark-mode .table {
+  color: var(--text-color);
+  background-color: var(--card-bg);
+}
+.dark-mode .list-group-item {
+  background-color: var(--card-bg);
+  color: var(--text-color);
+}
+.dark-mode .btn-light {
+  background-color: #333;
+  color: #fff;
+}
+.dark-mode .form-control {
+  background-color: #333;
+  color: #fff;
+  border-color: #555;
 }

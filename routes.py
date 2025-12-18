@@ -180,11 +180,37 @@ def alerts_tickets():
     }
     return render_template('alerts_tickets.html', data=data)
 
-# DisCo SLA Tracking
+# PWA Routes
+@bp.route('/manifest.json')
+def manifest():
+    return send_from_directory('static', 'manifest.json')
+
+@bp.route('/sw.js')
+def service_worker():
+    return """
+    self.addEventListener('install', (e) => {
+        e.waitUntil(
+            caches.open('dashboard-cache').then((cache) => cache.addAll([
+                '/',
+                '/static/css/styles.css',
+                '/static/js/script.js',
+                // Add other assets
+            ])),
+        );
+    });
+
+    self.addEventListener('fetch', (e) => {
+        e.respondWith(
+            caches.match(e.request).then((response) => response || fetch(e.request)),
+        );
+    });
+    """, 200, {'Content-Type': 'application/javascript'}
+
+# DisCo SLA Tracking (with real-time updates)
 @bp.route('/disco_sla_tracking')
 @protected_route
 def disco_sla_tracking():
-    # Mock data for DisCo SLA
+    # Mock initial data
     data = {
         'avg_sla': 94.7,
         'open_outages': 45,
@@ -201,6 +227,25 @@ def disco_sla_tracking():
     }
     return render_template('disco_sla_tracking.html', data=data)
 
+# API for SLA real-time updates
+@bp.route('/api/sla_update', methods=['GET'])
+def sla_update():
+    data = {
+        'avg_sla': round(random.uniform(90, 98), 1),
+        'open_outages': random.randint(30, 60),
+        'avg_response': round(random.uniform(2, 5), 1),
+        'sla_trend': [round(random.uniform(90, 98), 1) for _ in range(7)],
+        'outage_labels': ['EKEDC', 'IKEDC', 'AEDC', 'KEDCO'],
+        'outage_data': [random.randint(5, 20) for _ in range(4)],
+        'discos': [
+            {'name': 'EKEDC', 'sla': round(random.uniform(90, 98), 1), 'outages': random.randint(5, 20)},
+            {'name': 'IKEDC', 'sla': round(random.uniform(90, 98), 1), 'outages': random.randint(5, 20)},
+            {'name': 'AEDC', 'sla': round(random.uniform(90, 98), 1), 'outages': random.randint(5, 20)},
+            {'name': 'KEDCO', 'sla': round(random.uniform(90, 98), 1), 'outages': random.randint(5, 20)}
+        ]
+    }
+    return jsonify(data)
+
 # Meter Token Management
 @bp.route('/meter_token_management', methods=['GET', 'POST'])
 @protected_route
@@ -216,11 +261,11 @@ def meter_token_management():
     tokens = Token.query.all()
     return render_template('meter_token_management.html', tokens=tokens)
 
-# Reports & Analytics
+# Reports & Analytics (with real-time updates)
 @bp.route('/reports_analytics')
 @protected_route
 def reports_analytics():
-    # Mock data for Reports & Analytics
+    # Mock initial data
     data = {
         'total_energy': 1250000,
         'avg_consumption': 41666,
@@ -235,6 +280,22 @@ def reports_analytics():
         'anomalies': ['Anomaly 1: High usage at Site-001', 'Anomaly 2: Low efficiency at Site-003']
     }
     return render_template('reports_analytics.html', data=data)
+
+# API for reports real-time updates
+@bp.route('/api/reports_update', methods=['GET'])
+def reports_update():
+    data = {
+        'total_energy': random.randint(1000000, 1500000),
+        'avg_consumption': random.randint(30000, 50000),
+        'peak_demand': random.randint(1000, 2000),
+        'top_sites': [
+            {'site': f'Site-00{i}', 'region': random.choice(['Lagos', 'Abuja', 'Kano']), 'kwh': random.randint(80000, 200000)} for i in range(1, 4)
+        ],
+        'energy_data': [random.randint(20000, 70000) for _ in range(7)],
+        'sector_data': [random.randint(10, 50) for _ in range(4)],
+        'anomalies': [f'Anomaly {i}: Random issue at Site-00{i}' for i in range(1, 3)]
+    }
+    return jsonify(data)
 
 # Export CSV example
 @bp.route('/export_csv')

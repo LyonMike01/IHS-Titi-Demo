@@ -1,9 +1,10 @@
 {% extends "base.html" %}
 {% block sidebar %}{% endblock %}  <!-- Hide sidebar on login page -->
+{% block header_right %}{% endblock %}  <!-- Hide search, notifications, user dropdown -->
 {% block content %}
-<div class="container-fluid vh-100 d-flex align-items-center justify-content-start" style="background: linear-gradient(to right, #198754, #ffffff);">
-    <div class="card p-4 mx-5" style="width: 350px; border-radius: 15px; box-shadow: 0 4px 20px rgba(0,0,0,0.1);">
-        <img src="{{ url_for('static', filename='images/logo.jpeg') }}" alt="Logo" class="mb-3 mx-auto d-block" height="80">
+<div class="container vh-100 d-flex align-items-center justify-content-center flex-column flex-md-row gap-4" style="background: linear-gradient(to right, #198754, #ffffff);">
+    <div class="card p-4" style="width: 100%; max-width: 350px; border-radius: 15px; box-shadow: 0 4px 20px rgba(0,0,0,0.1);">
+        <img src="{{ url_for('static', filename='images/logo.jpeg') }}" alt="Logo" class="img-fluid mb-3 mx-auto d-block" style="max-height: 80px;">
         <h5 class="text-center mb-1">Titiloye's Dashboard</h5>
         <p class="text-center text-muted mb-4">IHS Integrated Grid & Site Operations</p>
         <form method="POST">
@@ -41,17 +42,17 @@
             </div>
             <button type="submit" class="btn btn-success w-100 rounded-pill">Sign In</button>
         </form>
-        <p class="text-center text-muted mt-3 small">© 2025 HSL Group. All rights reserved. Made with ❤️ by e86</p>
+        <p class="text-center text-muted mt-3 small">© 2025 Q-Tech Group. All rights reserved. by Titi@Q-Tech</p>
     </div>
     <!-- Right-side panels -->
-    <div class="d-flex flex-column ms-auto me-5">
-        <div class="card mb-3 p-2" style="width: 200px; border-radius: 10px;">
+    <div class="d-flex flex-column gap-3" style="max-width: 200px;">
+        <div class="card p-2" style="border-radius: 10px;">
             <h6>System Status</h6>
             <p class="text-success"><i class="bi bi-check-circle"></i> All Systems Operational</p>
             <p class="text-success"><i class="bi bi-wifi"></i> Real-time Data Connected</p>
             <p class="text-success"><i class="bi bi-shield-lock"></i> Security: Active</p>
         </div>
-        <div class="card p-2" style="width: 200px; border-radius: 10px;">
+        <div class="card p-2" style="border-radius: 10px;">
             <h6>Live Statistics</h6>
             <p class="mb-1">1,247 <small class="text-muted">Sites Online</small></p>
             <p class="mb-1">94.7% <small class="text-muted">Grid Uptime</small></p>
